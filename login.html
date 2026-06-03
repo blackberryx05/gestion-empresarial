@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Sistema de Gestión Empresarial</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0067B8;
+            --secondary-color: #005A9E;
+            --accent-color: #50E6FF;
+            --primary-gradient: linear-gradient(135deg, #0078D4 0%, #50E6FF 100%);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .icon-circle i {
+            font-size: 2.5rem;
+        }
+        
+        .login-body {
+            padding: 40px 30px;
+        }
+        
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-login {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn-login:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .role-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .role-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .role-option.active {
+            border-color: #667eea;
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .role-option i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .back-home:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+            border-width: 0.2em;
+        }
+        
+        @media (max-width: 576px) {
+            .role-selector {
+                flex-wrap: wrap;
+            }
+            .role-option {
+                flex: 1 1 calc(50% - 5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-home">
+        <i class="bi bi-arrow-left"></i> Volver al inicio
+    </a>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="icon-circle">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <h1>Bienvenido</h1>
+                <p class="mb-0">Inicia sesión en tu cuenta</p>
+            </div>
+            
+            <div class="login-body">
+                <form id="loginForm">
+                    <!-- Alert para mensajes -->
+                    <div id="alertContainer"></div>
+                    
+                    <!-- Selector de Rol -->
+                    <label class="form-label fw-bold">Selecciona tu rol:</label>
+                    <div class="role-selector">
+                        <div class="role-option" data-role="admin">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Admin</span>
+                        </div>
+                        <div class="role-option" data-role="vendedor">
+                            <i class="bi bi-cart-check"></i>
+                            <span>Vendedor</span>
+                        </div>
+                        <div class="role-option" data-role="almacenista">
+                            <i class="bi bi-box-seam"></i>
+                            <span>Almacén</span>
+                        </div>
+                        <div class="role-option" data-role="contador">
+                            <i class="bi bi-calculator"></i>
+                            <span>Contador</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="roleInput" name="role" required>
+                    
+                    <!-- Usuario -->
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="username" placeholder="Usuario" required>
+                        <label for="username"><i class="bi bi-person"></i> Usuario</label>
+                    </div>
+                    
+                    <!-- Contraseña -->
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-radius: 0 10px 10px 0; border: 2px solid #e0e0e0; border-left: none;">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Botón de login -->
+                    <button type="submit" class="btn btn-login" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Info de prueba -->
+        <div class="card mt-3" style="background: rgba(255,255,255,0.95); border-radius: 15px; border: none;">
+            <div class="card-body">
+                <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary"></i> Usuarios de prueba:</h6>
+                <small class="text-muted">
+                    <strong>Admin:</strong> admin / admin123<br>
+                    <strong>Vendedor:</strong> vendedor / vend123<br>
+                    <strong>Almacenista:</strong> almacen / alma123<br>
+                    <strong>Contador:</strong> contador / cont123
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ⚠️ CAMBIAR ESTA URL según tu instalación
+        const API_URL = 'http://localhost/gestion-empresarial/api_login.php';
+        
+        // Selector de roles
+        const roleOptions = document.querySelectorAll('.role-option');
+        const roleInput = document.getElementById('roleInput');
+        const loginBtn = document.getElementById('loginBtn');
+        
+        roleOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                roleOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                roleInput.value = this.dataset.role;
+            });
+        });
+        
+        // Toggle password visibility
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            this.querySelector('i').classList.toggle('bi-eye');
+            this.querySelector('i').classList.toggle('bi-eye-slash');
+        });
+        
+        // Función para mostrar alertas
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        // Función para deshabilitar/habilitar botón
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Iniciando sesión...';
+            } else {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión';
+            }
+        }
+        
+        // Manejo del formulario de login
+        const loginForm = document.getElementById('loginForm');
+        
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const role = roleInput.value;
+            
+            // Validar que se seleccionó un rol
+            if (!role) {
+                showAlert('Por favor selecciona tu rol', 'warning');
+                return;
+            }
+            
+            // Validar campos
+            if (!username || !password) {
+                showAlert('Por favor completa todos los campos', 'warning');
+                return;
+            }
+            
+            // Iniciar proceso de login
+            setLoading(true);
+            
+            try {
+                // Hacer petición al API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password,
+                        role: role
+                    })
+                });
+                
+                // Verificar si la respuesta es OK
+                if (!response.ok) {
+                    throw new Error('Error en la conexión con el servidor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Login exitoso
+                    showAlert(data.message, 'success');
+                    
+                    // Guardar datos en sessionStorage
+                    sessionStorage.setItem('userData', JSON.stringify(data.data));
+                    
+                    // Redireccionar al dashboard después de 1 segundo
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    // Login fallido
+                    showAlert(data.message || 'Error al iniciar sesión', 'danger');
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                    setLoading(false);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión. Verifica que el servidor esté funcionando.', 'danger');
+                setLoading(false);
+            }
+        });
+        
+        // Enter en el campo de usuario pasa al de contraseña
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('password').focus();
+            }
+        });
+    </script>
+</body>
+</html>
